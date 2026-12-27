@@ -162,6 +162,21 @@ The skill reviews what happened, flags any instruction or skill files that are s
 missing something, and waits for your approval before it changes them.
 It also runs in Codex and Antigravity.
 
+### [cc-tidy-memory](./cc-tidy-memory/)
+
+<img src="https://media.giphy.com/media/fVyWazTQXeJTZF1MBq/giphy.gif" width="240" />
+
+Clean up the private memory Claude Code keeps for a repo, and share what others need.
+
+**Good for:** a memory full of finished work and stale notes; lessons that only your
+Claude can see but the whole team needs; the same preference saved again in every
+project. Different from introspection: that looks at the task you just finished, this
+goes through everything Claude has saved for the repo.
+
+**Try:** `/cc-tidy-memory` in any repo you have worked in for a while.
+It backs up the memory, deletes what is clearly stale, then shows you one table to
+decide the rest. Repo changes stay uncommitted for you to review.
+
 * * *
 
 ### [slack](./slack/)

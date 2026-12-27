@@ -8,6 +8,7 @@
       "skills": [
         "cc-launch-subagents",
         "cc-launch-workflows",
+        "cc-tidy-memory",
         "closed-plan",
         "introspection",
         "look-into-it",
