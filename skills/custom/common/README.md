@@ -164,7 +164,7 @@ It also runs in Codex and Antigravity.
 
 ### [cc-tidy-memory](./cc-tidy-memory/)
 
-<img src="https://media.giphy.com/media/fVyWazTQXeJTZF1MBq/giphy.gif" width="240" />
+<img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNGJtcHdybmU0a29wd3ByMGtyMjB5YjBncGN0bjRob3NkNHR0ZXJnNCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/l0MYAIq2BLGmORX1u/giphy.gif" width="240" />
 
 Clean up the private memory Claude Code keeps for a repo, and share what others need.
 
