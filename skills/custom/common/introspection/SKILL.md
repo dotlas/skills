@@ -1,6 +1,6 @@
 ---
 name: introspection
-description: Post-task reflection — review what happened during a task, update repository memory, and propose instruction/skill file updates when gaps or staleness are found.
+description: Post-task reflection — review what happened during a task, and propose instruction/skill file updates when gaps or staleness are found.
 ---
 # Post-Task Introspection
 
@@ -75,5 +75,9 @@ If nothing was stale, missing, or contradictory, say:
 - **Don’t invent problems** — “no update” is a valid and common outcome
 - If the project keeps an index or manifest of its instruction/skill files, update it to
   match any changes you make
-- Optionally record durable facts learned during the task in the project’s memory store,
-  if one exists
+- Before you record a lesson, decide who needs it.
+  If another agent or developer would, propose it for the shared docs that all the
+  repo’s agents read, if it has any.
+  If you have a private memory you can write to, save there only what is personal to the
+  user, temporary, or unsuitable for the repo.
+  Never save secrets

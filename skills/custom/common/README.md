@@ -152,14 +152,15 @@ relevant sources and surfaces what’s actually happening.
 
 <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNmFxejhoanlxcXZ1bGFoZHVmbDBnMGpvaWVkdHB5Z2g0b2ZocjNsciZlcD12MV9naWZzX3NlYXJjaCZjdD1n/l1KsOGE23suZQeCfm/giphy.gif" width="240" />
 
-Post-task reflection that updates memory and surfaces stale skill or instruction files.
+Post-task reflection that proposes updates to the repo’s instruction and skill files.
 
 **Good for:** end of a long session; after completing any task that produced lasting
-changes; keeping Claude’s memory accurate over time.
+changes; getting lessons into shared docs, where every agent and developer can see them.
 
 **Try:** `/introspection` after any substantive session.
-The skill reviews what changed, updates the memory index, and flags any skill files that
-now contradict current reality.
+The skill reviews what happened, flags any instruction or skill files that are stale or
+missing something, and waits for your approval before it changes them.
+It also runs in Codex and Antigravity.
 
 * * *
 
