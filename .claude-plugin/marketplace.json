@@ -15,6 +15,7 @@
       "source": "./",
       "strict": false,
       "skills": [
+        "./skills/custom/common/agent-readiness",
         "./skills/custom/common/cc-launch-subagents",
         "./skills/custom/common/cc-launch-workflows",
         "./skills/custom/common/cc-tidy-memory",

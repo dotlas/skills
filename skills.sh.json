@@ -6,6 +6,7 @@
       "title": "Custom · common",
       "description": "Dotlas-authored general utilities",
       "skills": [
+        "agent-readiness",
         "cc-launch-subagents",
         "cc-launch-workflows",
         "cc-tidy-memory",

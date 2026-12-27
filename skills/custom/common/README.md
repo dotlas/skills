@@ -177,6 +177,23 @@ goes through everything Claude has saved for the repo.
 It backs up the memory, deletes what is clearly stale, then shows you one table to
 decide the rest. Repo changes stay uncommitted for you to review.
 
+### [agent-readiness](./agent-readiness/)
+
+<img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZTZ5dDJsM2dhdHBvcGJqMDA4eDNva3E4a2xocTFxbTVucmFvaXh3NiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/g4sCZhKykg1z2/giphy.gif" width="240" />
+
+Score how well a repo supports the agents that work in it, with evidence for every
+point.
+
+**Good for:** finding out why agents keep getting things wrong in a repo; checking that
+its instructions, tests, guardrails and skills still work; deciding what to fix first.
+Different from introspection: that learns from the task you just finished, this looks at
+the repo’s whole setup.
+
+**Try:** `/agent-readiness` in any repo with agent docs.
+You get a score out of 10 and a short list of fixes to talk through.
+It can note what you turn down in the repo’s docs, so the next run doesn’t raise it
+again.
+
 * * *
 
 ### [slack](./slack/)
