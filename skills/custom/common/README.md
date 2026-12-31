@@ -66,6 +66,22 @@ recap surfaces only what still needs you.
 **Try:** `/where-were-we` when you come back to a chat and need a skimmable picture of
 where things stand, what’s decided, and what’s still open.
 
+### [stop-go](./stop-go/)
+
+<img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOWh5dWJsNndpOXcycG5qODBua3Rra3g4dmV1ZXVieXg3MGxvZWpsZSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/qb0uyRvlN4tfQRiVZG/giphy.gif" width="240" />
+
+Run a decision barrier on a busy conversation: freeze work, drain every open item
+atomically via `AskUserQuestion`, and emit a locked decision ledger before resuming.
+
+**Good for:** a long session where parallel threads, fixes, deferrals, and subagents
+have piled up; clearing every pending decision before touching live state or code;
+avoiding cross-talk from answering numbered lists in prose.
+Different from `where-were-we`: that recaps where things stand, while `stop-go` actively
+converges every open item into locked decisions and an execution order.
+
+**Try:** `/stop-go` when a conversation has too many balls in the air and you want a
+clean `join` before continuing.
+
 * * *
 
 ### [closed-plan](./closed-plan/)
