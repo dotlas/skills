@@ -3,13 +3,13 @@ name: look-into-it
 description: >
   Investigate any issue brought to you — a bug report, a "why is X happening", a fix
   request — trace it through the codebase (or whatever materials hold the answer), resolve
-  open questions with the operator, then either implement the fix or (in advise mode) lay
-  out the root cause and 2–3 solution options for the operator to choose. If the issue
-  arrived over a chat channel (Slack, or another IM exposed through an MCP), post throttled
-  milestone updates back to the thread — or stay silent and report inline in silent mode
-  — and mark the issue's progress on it with status reactions. Reporting (post/silent)
-  and resolution (fix/advise) are independent modes chosen at launch. Use when a thread
-  or the operator hands you an issue to look into.
+  open questions with the operator, then either lay out the root cause and 2–3 solution
+  options (default: advise) or implement the fix (--fix). If the issue arrived over a chat
+  channel (Slack, or another IM exposed through an MCP), stay silent and report inline by
+  default (silent) or post throttled milestone updates back to the thread (--post), and
+  mark progress with status reactions. Reporting (silent/post) and resolution (advise/fix)
+  are independent modes chosen at launch. Use when a thread or the operator hands you an
+  issue to look into.
 ---
 # I’ll Look Into It
 
@@ -26,37 +26,40 @@ Both are settled at the start.
 ## Modes
 
 Two orthogonal axes — pick one from each.
-Defaults reproduce the original behavior.
+Both default to the read-only, non-posting option so nothing goes to a channel or edits
+code without explicit opt-in.
 
 **Reporting — how the thread hears from you:**
-- `post` *(default when a channel is present)* — post throttled milestones back to the
-  thread, per Updates.
-- `silent` — investigate with the thread as context but **post nothing** to it (no
-  messages; status reactions are still added unless you also pass `--no-react`, which
-  `--no-ack` still means).
+- `silent` *(default)* — investigate with the thread as context but **post nothing** to
+  it (no messages; status reactions are still added unless you also pass `--no-react`,
+  which `--no-ack` still means).
   Surface every milestone inline to the operator instead.
-  Use when you don’t want to auto-reply on Slack.
+- `post` *(opt-in via `--post`)* — post throttled milestones back to the thread, per
+  Updates.
 - With no channel at all, reporting is inherently inline — see investigation-only below.
 
 **Resolution — what you do once the root cause is settled:**
-- `fix` *(default)* — write the fix plan, implement it, verify, report resolution.
-- `advise` — stop after the investigation: **do not implement.** Present the
+- `advise` *(default)* — stop after the investigation: **do not implement.** Present the
   problem/root cause and propose **2–3 distinct solutions** with tradeoffs and a
   recommendation, then hand back to the operator.
   See Advise below.
+- `fix` *(opt-in via `--fix`)* — write the fix plan, implement it, verify, report
+  resolution.
 
 ## Start
 
-Launch (append mode flags in any combination):
+Launch (append mode flags in any combination; `--silent` and `--advise` are accepted as
+explicit aliases for the defaults):
 - **With a channel** — the issue is in a Slack (or other IM) thread:
-  `/loop 5m /look-into-it <thread permalink> [--silent] [--advise]` (the loop only posts
-  milestones — see Updates; a `--silent` loop still runs but sends nothing).
+  `/look-into-it <thread permalink> [--post] [--fix]` (in `--post` mode, wrap with
+  `/loop 5m /look-into-it <thread permalink> --post [--fix]` for throttled milestone
+  ticks).
 - **Without** — the issue is handed to you directly:
-  `/look-into-it <what to look into> [--advise]`.
+  `/look-into-it <what to look into> [--fix]`.
 
 If no mode flags are given, ask the operator which reporting and resolution modes they
-want (`AskUserQuestion`) before starting, unless the launch context makes it obvious;
-default to `post`/`fix` only when they decline to choose.
+want (`AskUserQuestion`) when the launch context is ambiguous; default to
+`silent`/`advise` whenever flags are omitted or they decline to choose.
 
 At the start, detect the channel and bind reporting to it:
 - A thread permalink names the channel explicitly — read that thread first.
@@ -66,9 +69,9 @@ At the start, detect the channel and bind reporting to it:
   surface milestones inline to the operator, and skip the update loop.
   (`silent` is the same shape with a channel present but muted.)
 
-Slack is the reference channel — the tool names and the [slack](../slack/SKILL.md)
-compose/digest standard below assume it; another IM routes the same milestones through
-whatever MCP is available.
+Slack is the reference channel — use the `slack` skill if installed, or follow the
+inline digest, compose, and reaction rules below; another IM routes the same milestones
+through whatever MCP is available.
 
 Anti-spam (in `post` mode) comes from the milestone whitelist, not the interval — most
 ticks send nothing.
@@ -81,8 +84,8 @@ back as needed; the fix plan is written only once the investigation is settled.
 ### 1. Digest
 
 If there’s a thread, read it once (`slack_read_thread`, or the channel’s equivalent) and
-digest it per the [slack](../slack/SKILL.md) skill’s standard — what is asked, where it
-stands, and the identifiers (file/table names, error strings, source, country, ids).
+digest it (using the `slack` skill if installed) — what is asked, where it stands, and
+the identifiers (file/table names, error strings, source, country, ids).
 Then **ack** with the 🕵️ status reaction (see Reactions) — a silent “being looked into”
 signal, no posted message.
 In investigation-only mode, digest the issue as the operator stated it.
@@ -176,20 +179,19 @@ implement.
 
 ## Reactions
 
-Status reactions mark where the issue stands, on the thread itself, using the
-[slack](../slack/SKILL.md) skill’s Reactions legend (its tables hold the
-`slack_add_reaction` names and the swap rule).
+Status reactions mark where the issue stands, on the thread itself.
+Pass the `Name` column value to `slack_add_reaction` (skip skin-tone variants).
 Set each stage the moment its point is reached — not on a loop tick:
 
-| When | Stage |
-| --- | --- |
-| Digest done (ack) | 🕵️ |
-| Root cause settled (Understand concludes) | 💡 |
-| Implementation starts (`fix`) | 🏗️ |
-| A verification run is underway after the fix (`fix`) | ♻️ |
-| Fix implemented and verified (`fix`) | ✅ |
-| The operator decides not to fix now, or the issue clears on its own | ⏩ |
-| The issue turns out to share its cause with another thread | 👬 beside that thread’s stage |
+| When | Stage | Name |
+| --- | --- | --- |
+| Digest done (ack) | 🕵️ | `sleuth_or_spy` |
+| Root cause settled (Understand concludes) | 💡 | `bulb` |
+| Implementation starts (`fix`) | 🏗️ | `building_construction` |
+| A verification run is underway after the fix (`fix`) | ♻️ | `recycle` |
+| Fix implemented and verified (`fix`) | ✅ | `white_check_mark` |
+| The operator decides not to fix now, or the issue clears on its own | ⏩ | `fast_forward` |
+| The issue turns out to share its cause with another thread | 👬 beside that thread’s stage | `two_men_holding_hands` |
 
 - **Where:** only on the message that raised the issue.
   If you were given several permalinks, that is the one reporting the issue — usually
@@ -218,8 +220,8 @@ check.
   line, after Understand concludes), (3) **resolution** (fix implemented and verified —
   `fix` mode only). Status reactions (see Reactions) are not posts and are never
   throttled by the loop.
-- **Compose** per the [slack](../slack/SKILL.md) standard: lead with the takeaway, facts
-  only, short, no jargon.
+- **Compose** concisely (using the `slack` skill if installed): lead with the takeaway,
+  facts only, short, no jargon, no filler emojis.
 - **Dedupe:** track what you have already posted (a small note keyed by thread ts under
   `${TMPDIR:-/tmp}`) and never repeat a milestone.
   End the loop once the resolution is posted (or, in `advise` mode, once **root cause

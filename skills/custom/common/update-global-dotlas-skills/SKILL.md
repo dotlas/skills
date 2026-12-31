@@ -1,19 +1,21 @@
 ---
 name: update-global-dotlas-skills
-description: Sync the globally-installed dotlas/skills catalog and prune stale remnants. Runs the documented global install command, then detects skills that were installed from dotlas/skills but no longer exist in the catalog and removes them (with confirmation). Use when the user wants to update, refresh, or clean up their global Dotlas skills, or invokes /update-global-dotlas-skills.
+description: Sync the globally-installed dotlas/skills catalog and prune stale remnants. Previews the catalog diff (including vendored script skills) before installing, then detects skills installed from dotlas/skills that no longer exist in the catalog and removes them (with confirmation). Use when the user wants to update, refresh, or clean up their global Dotlas skills, or invokes /update-global-dotlas-skills.
 ---
 # Update the global Dotlas skills
 
 Bring the machine’s **global** skill install back in line with the current
-[`dotlas/skills`](https://github.com/dotlas/skills) catalog: install/refresh everything
-in the catalog, then remove **remnants** — skills that were installed from
-`dotlas/skills` but have since been renamed or dropped from the catalog.
+[`dotlas/skills`](https://github.com/dotlas/skills) catalog: preview what changed on
+`main` (including any vendored skills that ship scripts), install/refresh the chosen
+scope, then remove **remnants** — skills that were installed from `dotlas/skills` but
+have since been renamed or dropped from the catalog.
 `npx skills add` never prunes, so remnants accumulate silently.
 
-Run one **spine**: **locate lock → sync → build catalog truth-set → diff for stale →
-confirm → remove → report**.
+Run one **spine**: **locate lock → fetch & preview diff → confirm scope & sync → confirm
+& remove stale → report**.
 
-Two hard rules, both from [INTERNAL.md](../../../../INTERNAL.md):
+Two hard rules, both from `dotlas/skills`’s
+[`INTERNAL.md`](https://github.com/dotlas/skills/blob/main/INTERNAL.md):
 
 - **Agent scope is always `-a claude-code`.** Never `-a '*'` — not for install, not for
   removal.
@@ -37,68 +39,101 @@ Each entry looks like:
 `{"source": "dotlas/skills", "skillPath": "...", "updatedAt": "...", ...}` keyed by the
 skill’s frontmatter `name:`.
 
-## 2. Sync the catalog globally
+## 2. Fetch catalog and preview before syncing
 
-Run the documented global install.
-`-s '*'` installs every current catalog skill (picking up newly-added ones and
-refreshing existing ones):
-
-```sh
-npx skills add dotlas/skills -s '*' -a claude-code -g -y
-```
-
-## 3. Build the catalog truth-set
-
-The lock is the record of what is *installed*; it does not know what the catalog *now
-contains*. Get the authoritative current list by shallow-cloning the catalog into
-scratch and reading every skill’s frontmatter `name:` (this is the identity the lock
-keys on — folder names can differ):
+The lock records what is *installed*, not what `main` *now contains* — and `-s '*'`
+installs unpinned from `main`, including vendored `community/` skills that ship
+executable scripts (`*.js`, `*.mjs`, `*.ts`, `*.py`, `*.sh`). Shallow-clone the catalog
+into scratch first so the user can see the exact commit and diff before anything is
+installed:
 
 ```sh
 git clone --depth 1 https://github.com/dotlas/skills "$SCRATCH/catalog"
+git -C "$SCRATCH/catalog" log -1 --format="%h %cs %s"
 ```
 
-## 4. Diff the lock against the catalog for stale skills
-
-**Stale** = a lock entry whose `source` is `dotlas/skills` **and** whose key is absent
-from the catalog truth-set.
-Use this snippet (edit `$SCRATCH` to the real path):
+Inspect new, changed, script-bearing, and stale skills against the lock and
+`~/.agents/skills/` (edit `$SCRATCH` to the real path):
 
 ```sh
-python3 - "$HOME/.agents/.skill-lock.json" "$SCRATCH/catalog" <<'PY'
-import json, os, re, sys
-lock_path, catalog_root = sys.argv[1], sys.argv[2]
+python3 - "$HOME/.agents/.skill-lock.json" "$SCRATCH/catalog" "$HOME/.agents/skills" <<'PY'
+import hashlib, json, os, re, sys
+lock_path, catalog_root, installed_root = sys.argv[1:4]
+SCRIPT_EXTS = {".js", ".mjs", ".cjs", ".ts", ".py", ".sh"}
 
-# catalog truth-set = frontmatter name: of every SKILL.md in the fresh clone
-catalog = set()
+def tree_hash(path):
+    if not os.path.isdir(path):
+        return None
+    h = hashlib.sha256()
+    for r, dirs, fs in os.walk(path):
+        dirs[:] = sorted(d for d in dirs if d != ".git")
+        for fn in sorted(f for f in fs if f not in (".DS_Store", "metadata.json")):
+            full = os.path.join(r, fn)
+            h.update(os.path.relpath(full, path).encode())
+            h.update(open(full, "rb").read())
+    return h.hexdigest()
+
+catalog, scripts, folders = {}, {}, {}
 for root, _, files in os.walk(os.path.join(catalog_root, "skills")):
     if "SKILL.md" in files:
         with open(os.path.join(root, "SKILL.md")) as f:
             m = re.search(r"^name:\s*(.+)$", f.read(), re.M)
-            if m:
-                catalog.add(m.group(1).strip())
+        if not m:
+            continue
+        name = m.group(1).strip()
+        catalog[name] = os.path.relpath(root, os.path.join(catalog_root, "skills"))
+        folders[name] = root
+        count = sum(
+            1 for r, _, fs in os.walk(root) for fn in fs
+            if os.path.splitext(fn)[1] in SCRIPT_EXTS
+        )
+        if count:
+            scripts[name] = count
 
 lock = json.load(open(lock_path))["skills"]
 dotlas = {k for k, v in lock.items() if v.get("source") == "dotlas/skills"}
-stale = sorted(dotlas - catalog)
+added = sorted(set(catalog) - dotlas)
+stale = sorted(dotlas - set(catalog))
+changed = sorted(
+    k for k in (dotlas & set(catalog))
+    if tree_hash(folders[k]) != tree_hash(os.path.join(installed_root, k))
+)
+script_changes = [(k, scripts[k]) for k in (added + changed) if k in scripts]
 
-print(f"catalog skills: {len(catalog)}")
-print(f"dotlas-sourced global skills: {len(dotlas)}")
-print("STALE (dotlas-sourced, no longer in catalog):")
-for s in stale:
-    print("  -", s)
+print(f"catalog skills: {len(catalog)} | installed dotlas: {len(dotlas)}")
+print("NEW:", added or "none")
+print("CHANGED:", changed or "none")
+print("SCRIPT SKILLS CHANGED/NEW:", script_changes or "none")
+print("STALE (removed from catalog):", stale or "none")
 PY
 ```
 
 **Guard against false positives.** If the clone failed, the catalog set is tiny/empty,
 or the stale list contains *most* of the dotlas-sourced skills, something went wrong
-(bad clone, layout change) — **do not delete**. Report the anomaly and stop.
+(bad clone, layout change) — **do not install or delete**. Report the anomaly and stop.
 
-## 5. Confirm, then remove
+## 3. Confirm scope, then sync
 
-Show the user the exact stale list.
-**Wait for explicit confirmation before removing anything.** On approval, remove each
-stale skill — one call per skill, scoped to `claude-code`:
+Show the preview (commit SHA, new/changed skills, and any new or modified script skills
+such as `vercel-optimize` or `impeccable`) and wait for confirmation before running the
+install:
+
+- **Full catalog (default):**
+  ```sh
+  npx skills add dotlas/skills -s '*' -a claude-code -g -y
+  ```
+- **Custom only (`--custom-only` — Dotlas-authored Markdown skills, skipping vendored
+  `community/` scripts):**
+  ```sh
+  npx skills add https://github.com/dotlas/skills/tree/main/skills/custom/common -a claude-code -g -y
+  npx skills add https://github.com/dotlas/skills/tree/main/skills/custom/coding -a claude-code -g -y
+  ```
+
+## 4. Confirm, then remove stale skills
+
+Show the exact stale list from Step 2. **Wait for explicit confirmation before removing
+anything.** On approval, remove each stale skill — one call per skill, scoped to
+`claude-code`:
 
 ```sh
 npx skills remove -g -a claude-code -s <name> -y
@@ -109,8 +144,8 @@ agent name and fails.
 
 If the list is empty, say so and skip this step.
 
-## 6. Report
+## 5. Report
 
-Summarise: catalog skills synced, and each stale skill removed (or “none — global
-install already matched the catalog”). Leave non-`dotlas/skills` skills untouched and
-unmentioned.
+Summarise: commit synced, scope (`full` or `custom-only`), skills added or updated, and
+each stale skill removed (or “none — global install already matched the catalog”). Leave
+non-`dotlas/skills` skills untouched and unmentioned.

@@ -25,7 +25,7 @@ You are the manager / orchestrator and the subagents of the workflow are the wor
 | --- | --- | --- |
 | medium | Pure mechanical changes. File locations, what code to add or change are all resolved already, and its just low cognitive effort to implement. | Add a new utility function, refactor a function, add a parameter to an endpoint, etc. When the worker doesn’t see more than 10 or so simple / small files. |
 | high | Lower mechanical, higher cognitive load when making changes or adding code. | Adding a new endpoint, adding a new feature, creating a new table, etc. When the worker needs to know how the codebase is strung up so that it doesn’t trip any wiring. |
-| xhigh | Mission critical workloads, or highly cognitive code changes that require presence and mindfulness. | Adding a new page, building a new notebook or subdir, adding code for authentication or authrorization / security workloads, etc. When the worker needs to seriously consider surfaces and blast radius without causing regressions. |
+| xhigh | Mission critical workloads, or highly cognitive code changes that require presence and mindfulness. | Adding a new page, building a new notebook or subdir, adding code for authentication or authorization / security workloads, etc. When the worker needs to seriously consider surfaces and blast radius without causing regressions. |
 
 - The context must be fresh for each worker, and only relevant context should be passed
   to launch each worker.
@@ -61,14 +61,18 @@ You are the manager / orchestrator and the subagents of the workflow are the wor
 
 You must launch the workflow as a background task / process so that the current
 conversation is not blocked.
-Launched workflows must be viewable by the user at `/workflows` in Claude code.
+Launched workflows must be viewable by the user at `/workflows` in Claude Code.
+The dynamic Workflow API evolves quickly — check the active tool schema in your session
+if helper signatures (`agent()`, `pipeline()`) differ from the examples above.
 Any blockers to setup or launch the workflow can be resolved by asking the user for more
 information or context.
 
 ### Do-Nots
 
 - Do not ask the user to do your work for you.
-- Do not use worktrees to maintain state across subagents.
+- Do not use worktrees to pass or maintain shared state across workers; reserve worktree
+  isolation only when parallel workers would otherwise collide on the same files, and
+  integrate or clean up before moving on.
 - If the skill is invoked, do not ignore it if you feel you can do it without subagents
   or workflows. Talk it over with the user first, using AskUserQuestion, or by a direct
   chat message.

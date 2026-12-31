@@ -160,7 +160,8 @@ investigating a claim or report, or answering any “why is this happening” qu
 across code, data, or context.
 
 **Try:** `/look-into-it why did sign-up conversion drop last week`. The skill reads the
-relevant sources and surfaces what’s actually happening.
+relevant sources and defaults to read-only `silent` + `advise` mode — pass `--post` or
+`--fix` when you want it to post thread milestones or apply code changes.
 
 * * *
 
@@ -238,5 +239,6 @@ prunes). Reconciles the global lock against the live catalog and removes only sk
 sourced from `dotlas/skills` that no longer exist, leaving skills from other authors
 untouched.
 
-**Try:** `/update-global-dotlas-skills`. The skill runs the global install, then shows
-any stale skills it found and asks before removing them.
+**Try:** `/update-global-dotlas-skills`. The skill previews the live catalog diff
+(flagging any new or modified script-bearing skills), lets you sync the full catalog or
+`--custom-only`, and asks before removing stale remnants.

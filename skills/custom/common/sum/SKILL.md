@@ -1,9 +1,17 @@
 ---
 name: sum
-description: Use when the previous response is too technical, complex, or jargon-heavy and needs a clear, plain-language explanation
+description: Rewrite the previous response in plain, flat developer-docs prose without dropping any facts or nuance. Use when the last reply was too technical, dense, or jargon-heavy and needs a clearer rewrite rather than a summary.
 ---
-Rewrite the last response with an eli5 (simple and easy-to-understand vocabulary)
-explanation without mannered prose.
-Can you make it like google dev docs style.
-More dead prose. No aphorisms, no flourishes, no conversational fluff.
-Simple. Avoid conflation of overlapping ideas or points.
+# Sum
+
+Rewrite the previous response in plain language, in the flat register of Google
+developer documentation.
+
+- **Rewrite, do not summarize.** Keep every fact, caveat, number, and edge case from the
+  previous response so nothing in the answer is lost.
+- **Plain, direct vocabulary.** Replace unnecessary jargon and decode unavoidable
+  technical terms once inline.
+- **Flat prose.** Cut rhetorical flourishes, aphorisms, hedging, and conversational
+  fluff.
+- **One idea at a time.** Separate overlapping or conflated points into distinct,
+  scannable sentences or bullets.
